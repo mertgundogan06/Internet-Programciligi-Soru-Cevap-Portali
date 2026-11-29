@@ -1,0 +1,23 @@
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+<div class="sc-hero mb-4">
+    <div>
+        <h1>Takıldığın yerde sor, bildiğini paylaş.</h1>
+        <p>SoruCevap Portalı; öğrencilerin ve yazılımcıların birbirine soru sorup cevap verebildiği bir bilgi paylaşım platformudur.</p>
+    </div>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-light btn-lg fw-semibold"><i class="bi bi-speedometer2"></i> Yönetim Paneli</a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg fw-semibold"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
+    }
+</div>
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i>
+    Kullanıcı arayüzü (soru listesi, soru sorma, cevap yazma) projenin final aşamasında eklenecektir.
+    Ara sınav kapsamında veritabanı, repository yapısı, cookie bazlı oturum ve yönetim paneli tamamlanmıştır.
+</div>

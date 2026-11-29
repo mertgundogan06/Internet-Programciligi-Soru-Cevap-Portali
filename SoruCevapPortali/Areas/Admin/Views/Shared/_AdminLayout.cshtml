@@ -1,0 +1,95 @@
+@{
+    string controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => controller == name ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Yönetim Paneli</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body>
+    <form id="afToken">@Html.AntiForgeryToken()</form>
+
+    <div class="adm-wrapper">
+        <!-- SOL MENÜ -->
+        <aside class="adm-sidebar" id="admSidebar">
+            <a class="adm-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-chat-square-quote-fill"></i> <span>SoruCevap</span>
+                <small>Yönetim</small>
+            </a>
+            <nav class="adm-menu">
+                <div class="adm-menu-title">Genel</div>
+                <a class="@Active("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Gösterge Paneli</a>
+
+                <div class="adm-menu-title">İçerik</div>
+                <a class="@Active("Question")" asp-area="Admin" asp-controller="Question" asp-action="Index"><i class="bi bi-question-circle"></i> Sorular</a>
+                <a class="@Active("Answer")" asp-area="Admin" asp-controller="Answer" asp-action="Index"><i class="bi bi-chat-left-text"></i> Cevaplar</a>
+                <a class="@Active("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index"><i class="bi bi-folder2-open"></i> Kategoriler</a>
+                <a class="@Active("Tag")" asp-area="Admin" asp-controller="Tag" asp-action="Index"><i class="bi bi-tags"></i> Etiketler</a>
+
+                <div class="adm-menu-title">Üyelik</div>
+                <a class="@Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index"><i class="bi bi-people"></i> Kullanıcılar</a>
+
+                <div class="adm-menu-title">Site</div>
+                <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Siteyi Görüntüle</a>
+            </nav>
+        </aside>
+
+        <div class="adm-main">
+            <!-- ÜST BAR -->
+            <header class="adm-topbar">
+                <button class="btn btn-light btn-sm d-lg-none" id="admToggle" aria-label="Menü"><i class="bi bi-list"></i></button>
+                <h1 class="adm-page-title">@ViewData["Title"]</h1>
+                <div class="d-flex align-items-center gap-3 ms-auto">
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle"></i> @User.Identity.Name
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text small text-muted">@User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger">Çıkış Yap</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="adm-content">
+                @if (TempData["Message"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        @TempData["Message"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastArea"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,61 @@
+@model List<Answer>
+@{
+    ViewData["Title"] = "Cevaplar";
+}
+<div class="adm-card">
+    <div class="adm-card-header">
+        <h2>Cevaplar <small class="text-muted">(@Model.Count)</small></h2>
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-danger m-3">Henüz Cevap Eklenmedi!</div>
+    }
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead>
+                <tr>
+                    <td>Id</td>
+                    <td>Cevap</td>
+                    <td>Soru</td>
+                    <td>Kullanıcı</td>
+                    <td>Tarih</td>
+                    <td>Durumu</td>
+                    <td>İşlemler</td>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr id="row-@a.Id">
+                        <td>@a.Id</td>
+                        <td class="small" style="max-width: 360px">
+                            @(a.Content.Length > 100 ? a.Content.Substring(0, 100) + "..." : a.Content)
+                            @if (a.IsAccepted)
+                            {
+                                <span class="badge bg-success">En iyi</span>
+                            }
+                        </td>
+                        <td class="small"><a asp-controller="Question" asp-action="Detail" asp-route-id="@a.QuestionId">@a.Question.Title</a></td>
+                        <td>@a.User.UserName</td>
+                        <td class="small text-muted">@a.Created.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <button class="btn btn-sm p-0 border-0 adm-toggle" data-url="/Admin/Answer/ToggleActive" data-id="@a.Id" title="Gizle / göster">
+                                @if (a.IsActive)
+                                {
+                                    <span class="badge bg-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">Pasif</span>
+                                }
+                            </button>
+                        </td>
+                        <td>
+                            <button class="btn btn-danger btn-sm adm-delete" data-url="/Admin/Answer/Delete" data-id="@a.Id">Sil</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

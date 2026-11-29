@@ -1,0 +1,16 @@
+@model QuestionModel
+@{
+    ViewData["Title"] = "Soru Ekle";
+}
+<div class="adm-card p-4 col-lg-8">
+    <h2 class="h5 mb-3">Soru Ekle</h2>
+    <form asp-area="Admin" asp-controller="Question" asp-action="Add" method="post">
+        <partial name="_Form" model="Model" />
+        <input type="submit" value="Kaydet" class="btn btn-primary btn-sm" />
+        <a asp-action="Index" class="btn btn-secondary btn-sm">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
