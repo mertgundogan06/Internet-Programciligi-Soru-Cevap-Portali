@@ -1,18 +1,17 @@
 @model Question
 @{
     ViewData["Title"] = "Soru Detayı";
-    var newAnswer = (AnswerModel)ViewBag.NewAnswer;
 }
 <div class="adm-card p-4 mb-4">
-    <div class="d-flex justify-content-between align-items-start gap-3">
+    <div class="d-flex justify-content-between align-items-start">
         <div>
             <h2 class="h5">@Model.Title</h2>
             <div class="small text-muted mb-3">
-                @Model.User.UserName · @Model.Category.Name · @Model.Created.ToString("dd.MM.yyyy HH:mm") · @Model.ViewCount görüntülenme
+                @Model.User.UserName · @Model.Category.Name · @Model.Created.ToString("dd.MM.yyyy HH:mm") · @Model.ViewCount görüntülenme · @Model.Votes.Sum(x => x.Value) oy
             </div>
         </div>
         <div class="text-nowrap">
-            <button class="btn btn-sm p-0 border-0 adm-toggle" data-url="/Admin/Question/ToggleActive" data-id="@Model.Id" title="Yayından kaldır / yayına al">
+            <button class="btn btn-sm p-0 border-0 adm-toggle" data-url="/Admin/Question/ToggleActive" data-id="@Model.Id">
                 @if (Model.IsActive)
                 {
                     <span class="badge bg-success">Aktif</span>
@@ -22,8 +21,7 @@
                     <span class="badge bg-danger">Pasif</span>
                 }
             </button>
-            <a asp-action="Update" asp-route-id="@Model.Id" class="btn btn-primary btn-sm ms-2">Düzenle</a>
-            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm">Sil</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger btn-sm ms-2">Sil</a>
         </div>
     </div>
     <div style="white-space: pre-wrap">@Model.Content</div>
@@ -35,27 +33,23 @@
     </div>
 </div>
 
-<div class="adm-card mb-4">
+<div class="adm-card">
     <div class="adm-card-header"><h2>Cevaplar (@Model.Answers.Count)</h2></div>
     <ul class="list-group list-group-flush">
-        @if (Model.Answers.Count == 0)
-        {
-            <li class="list-group-item text-muted">Bu soruya henüz cevap yazılmadı.</li>
-        }
         @foreach (var a in Model.Answers.OrderByDescending(x => x.IsAccepted).ThenBy(x => x.Created))
         {
             <li class="list-group-item" id="row-@a.Id">
-                <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div class="d-flex justify-content-between">
                     <div>
                         <strong>@a.User.UserName</strong>
-                        <small class="text-muted">· @a.Created.ToString("dd.MM.yyyy HH:mm")</small>
-                        <span class="badge bg-success ms-1 adm-accepted-badge @(a.IsAccepted ? "" : "d-none")">En iyi cevap</span>
+                        <small class="text-muted">· @a.Created.ToString("dd.MM.yyyy HH:mm") · @a.Votes.Sum(x => x.Value) oy</small>
+                        @if (a.IsAccepted)
+                        {
+                            <span class="badge bg-success ms-1">En iyi cevap</span>
+                        }
                     </div>
                     <div class="text-nowrap">
-                        <button class="btn btn-sm adm-accept @(a.IsAccepted ? "btn-success" : "btn-outline-success")" data-id="@a.Id">
-                            <i class="bi bi-check-lg"></i> @(a.IsAccepted ? "En iyi cevap" : "En iyi yap")
-                        </button>
-                        <button class="btn btn-sm p-0 border-0 adm-toggle ms-2" data-url="/Admin/Answer/ToggleActive" data-id="@a.Id" title="Gizle / göster">
+                        <button class="btn btn-sm p-0 border-0 adm-toggle" data-url="/Admin/Answer/ToggleActive" data-id="@a.Id">
                             @if (a.IsActive)
                             {
                                 <span class="badge bg-success">Aktif</span>
@@ -73,13 +67,4 @@
         }
     </ul>
 </div>
-
-<div class="adm-card p-4">
-    <h2 class="h6">Cevap Ekle</h2>
-    <form asp-controller="Answer" asp-action="Add" method="post">
-        <input type="hidden" name="QuestionId" value="@newAnswer.QuestionId" />
-        <textarea name="Content" class="form-control mb-2" rows="4" placeholder="Cevabınızı yazın..."></textarea>
-        <input type="submit" value="Cevabı Kaydet" class="btn btn-primary btn-sm" />
-        <a asp-action="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
-    </form>
-</div>
+<a asp-action="Index" class="btn btn-secondary btn-sm mt-3">Listeye Dön</a>

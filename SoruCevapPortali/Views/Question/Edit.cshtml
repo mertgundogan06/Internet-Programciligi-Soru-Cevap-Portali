@@ -1,0 +1,15 @@
+@model QuestionModel
+@{
+    ViewData["Title"] = "Soruyu Düzenle";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="h4">Soruyu Düzenle</h2>
+        <hr />
+        <partial name="_QuestionForm" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

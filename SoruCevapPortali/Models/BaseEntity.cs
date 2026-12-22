@@ -1,7 +1,5 @@
 namespace SoruCevapPortali.Models
 {
-    // Tüm tablolarda ortak olan alanlar tek bir yerde tutulur.
-    // GenericRepository<T> sadece BaseEntity'den türeyen sınıflarla çalışır.
     public class BaseEntity
     {
         public int Id { get; set; }

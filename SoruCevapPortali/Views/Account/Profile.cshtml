@@ -1,0 +1,81 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = Model.User.UserName;
+}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="sc-side text-center p-4">
+            <span class="sc-avatar sc-avatar-lg mx-auto mb-3">@TimeHelper.Initials(Model.User.FullName ?? Model.User.UserName)</span>
+            <h2 class="h5 mb-0">@Model.User.FullName</h2>
+            <div class="text-muted">&#64;@Model.User.UserName</div>
+            <div class="sc-point my-3">
+                <strong>@Model.Point</strong>
+                <span>itibar puanı</span>
+            </div>
+            <div class="row text-center small">
+                <div class="col"><strong class="d-block fs-5">@Model.QuestionCount</strong>soru</div>
+                <div class="col"><strong class="d-block fs-5">@Model.AnswerCount</strong>cevap</div>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.User.About))
+            {
+                <p class="small text-start mt-3 mb-0 sc-content">@Model.User.About</p>
+            }
+            <div class="small text-muted mt-3"><i class="bi bi-calendar3"></i> Üyelik: @Model.User.Created.ToString("dd.MM.yyyy")</div>
+            @if (Model.IsMe)
+            {
+                <div class="mt-3 d-grid gap-2">
+                    <a asp-action="EditProfile" class="btn btn-outline-primary btn-sm">Profili Düzenle</a>
+                    <a asp-action="ChangePassword" class="btn btn-outline-secondary btn-sm">Şifre Değiştir</a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <ul class="nav nav-tabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabQuestions" type="button" role="tab">Sorular (@Model.Questions.Count)</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabAnswers" type="button" role="tab">Cevaplar (@Model.Answers.Count)</button>
+            </li>
+        </ul>
+        <div class="tab-content pt-3">
+            <div class="tab-pane fade show active" id="tabQuestions" role="tabpanel">
+                @if (Model.Questions.Count == 0)
+                {
+                    <div class="alert alert-light border">Henüz soru sorulmamış.</div>
+                }
+                <div class="sc-list">
+                    @foreach (var question in Model.Questions)
+                    {
+                        <partial name="_QuestionCard" model="question" />
+                    }
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tabAnswers" role="tabpanel">
+                @if (Model.Answers.Count == 0)
+                {
+                    <div class="alert alert-light border">Henüz cevap yazılmamış.</div>
+                }
+                <div class="list-group">
+                    @foreach (var answer in Model.Answers)
+                    {
+                        <a class="list-group-item list-group-item-action" asp-controller="Question" asp-action="Detail" asp-route-id="@answer.QuestionId" asp-fragment="cevap-@answer.Id">
+                            <div class="d-flex justify-content-between">
+                                <strong>@answer.Question.Title</strong>
+                                <span>
+                                    @if (answer.IsAccepted)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-lg"></i> En iyi</span>
+                                    }
+                                    <span class="badge bg-light text-dark">@answer.Votes.Sum(x => x.Value) oy</span>
+                                </span>
+                            </div>
+                            <small class="text-muted">@(answer.Content.Length > 120 ? answer.Content.Substring(0, 120) + "..." : answer.Content)</small>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

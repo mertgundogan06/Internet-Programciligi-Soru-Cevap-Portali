@@ -8,7 +8,6 @@
 <div class="adm-card">
     <div class="adm-card-header">
         <h2>Sorular <small class="text-muted">(@Model.Count)</small></h2>
-        <a asp-action="Add" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Ekle</a>
     </div>
 
     <form method="get" asp-action="Index" class="row g-2 px-3 pt-3">
@@ -79,7 +78,7 @@
                             </button>
                         </td>
                         <td class="text-nowrap">
-                            <a asp-action="Update" asp-route-id="@q.Id" class="btn btn-primary btn-sm">Düzenle</a>
+                            <a asp-area="" asp-controller="Question" asp-action="Detail" asp-route-id="@q.Id" target="_blank" class="btn btn-light btn-sm" title="Sitede gör"><i class="bi bi-box-arrow-up-right"></i></a>
                             <a asp-action="Delete" asp-route-id="@q.Id" class="btn btn-danger btn-sm">Sil</a>
                         </td>
                     </tr>

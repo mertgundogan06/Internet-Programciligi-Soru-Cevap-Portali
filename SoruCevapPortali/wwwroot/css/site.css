@@ -1,8 +1,7 @@
-/* ============ SoruCevap - Genel Arayüz Stilleri ============ */
 :root {
-    --sc-primary: #0f766e;        /* ana renk: koyu turkuaz */
+    --sc-primary: #0f766e;
     --sc-primary-dark: #115e59;
-    --sc-accent: #f59e0b;         /* vurgu: kehribar */
+    --sc-accent: #f59e0b;
     --sc-bg: #f6f7f9;
     --sc-border: #e5e7eb;
     --sc-text-muted: #6b7280;
@@ -20,7 +19,6 @@ body > .container { flex: 1; }
 a { color: var(--sc-primary); }
 a:hover { color: var(--sc-primary-dark); }
 
-/* Bootstrap ana rengini kendi rengimizle eziyoruz */
 .btn-primary { background: var(--sc-primary); border-color: var(--sc-primary); }
 .btn-primary:hover, .btn-primary:focus, .btn-primary:active { background: var(--sc-primary-dark) !important; border-color: var(--sc-primary-dark) !important; }
 .btn-outline-primary { color: var(--sc-primary); border-color: var(--sc-primary); }
@@ -33,7 +31,6 @@ a:hover { color: var(--sc-primary-dark); }
 .form-check-input:checked { background-color: var(--sc-primary); border-color: var(--sc-primary); }
 .validation-summary-valid { display: none; }
 
-/* ---- Navbar ---- */
 .sc-navbar { padding-top: .6rem; padding-bottom: .6rem; }
 .sc-brand { font-weight: 700; font-size: 1.35rem; color: #111827 !important; letter-spacing: -.02em; }
 .sc-brand i { color: var(--sc-primary); }
@@ -41,7 +38,6 @@ a:hover { color: var(--sc-primary-dark); }
 .sc-navbar .nav-link { color: #374151; font-weight: 500; }
 .sc-navbar .nav-link:hover { color: var(--sc-primary); }
 
-/* ---- Hero ---- */
 .sc-hero {
     background: linear-gradient(120deg, var(--sc-primary) 0%, #134e4a 100%);
     color: #fff; border-radius: 14px; padding: 2rem;
@@ -50,7 +46,6 @@ a:hover { color: var(--sc-primary-dark); }
 .sc-hero h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: .4rem; }
 .sc-hero p { margin: 0; opacity: .85; max-width: 520px; }
 
-/* ---- Soru listesi kartı ---- */
 .sc-list { background: #fff; border: 1px solid var(--sc-border); border-radius: 12px; overflow: hidden; }
 .sc-list:empty { display: none; }
 .sc-question { display: flex; gap: 1rem; padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--sc-border); }
@@ -70,7 +65,6 @@ a:hover { color: var(--sc-primary-dark); }
 .sc-meta { font-size: .8rem; color: var(--sc-text-muted); }
 .sc-meta a { text-decoration: none; font-weight: 500; }
 
-/* ---- Etiket ve kategori rozetleri ---- */
 .sc-tag {
     display: inline-block; background: #ecfdf5; color: #047857; border-radius: 6px;
     padding: 2px 8px; font-size: .78rem; text-decoration: none; font-weight: 500;
@@ -83,12 +77,10 @@ a:hover { color: var(--sc-primary-dark); }
 }
 .sc-cat:hover { background: #ffedd5; color: #92400e; }
 
-/* ---- Yan menü kutuları ---- */
 .sc-side { background: #fff; border: 1px solid var(--sc-border); border-radius: 12px; padding: 1rem 1.1rem; }
 .sc-side-title { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--sc-text-muted); font-weight: 600; margin-bottom: .8rem; }
 .sc-side .list-group-item { border: 0; border-radius: 8px !important; padding: .45rem .6rem; font-size: .9rem; }
 
-/* ---- Avatar ---- */
 .sc-avatar {
     display: inline-flex; align-items: center; justify-content: center;
     width: 40px; height: 40px; border-radius: 50%;
@@ -97,7 +89,6 @@ a:hover { color: var(--sc-primary-dark); }
 .sc-avatar-sm { width: 28px; height: 28px; font-size: .7rem; }
 .sc-avatar-lg { width: 96px; height: 96px; font-size: 2rem; display: flex; }
 
-/* ---- Soru / cevap detay ---- */
 .sc-post { background: #fff; border: 1px solid var(--sc-border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1rem; }
 .sc-content { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
 .sc-answer.accepted { border: 2px solid var(--sc-success); background: #f7fef9; }
@@ -105,7 +96,6 @@ a:hover { color: var(--sc-primary-dark); }
 .sc-answer.accepted .sc-accepted-label { display: block; }
 .sc-usercard { background: #f0fdfa; border-radius: 8px; padding: .4rem .7rem; font-size: .85rem; }
 
-/* ---- Oy butonları ---- */
 .sc-vote { display: flex; flex-direction: column; align-items: center; min-width: 44px; }
 .sc-vote-btn {
     border: 1px solid var(--sc-border); background: #fff; color: #9ca3af;
@@ -119,16 +109,13 @@ a:hover { color: var(--sc-primary-dark); }
 button.sc-accept-btn:hover { color: #86efac; }
 .sc-accept-btn.active { color: var(--sc-success); }
 
-/* ---- Giriş / kayıt ---- */
 .sc-auth { background: #fff; border: 1px solid var(--sc-border); border-radius: 14px; padding: 2rem; margin-top: 1rem; }
 .sc-auth-icon { font-size: 2.4rem; color: var(--sc-primary); }
 
-/* ---- Profil puan ---- */
 .sc-point { background: #fffbeb; border-radius: 10px; padding: .6rem; }
 .sc-point strong { display: block; font-size: 1.8rem; color: #b45309; }
 .sc-point span { font-size: .8rem; color: #92400e; }
 
-/* ---- Footer ---- */
 .sc-footer { background: #0f2e2b; color: #a7c4bf; padding: 1.4rem 0; font-size: .88rem; margin-top: 2rem; }
 .sc-footer a { color: #d1fae5; text-decoration: none; }
 

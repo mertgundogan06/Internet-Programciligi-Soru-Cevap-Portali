@@ -1,4 +1,3 @@
-/* ============ SoruCevap - Yönetim Paneli Stilleri ============ */
 :root {
     --adm-sidebar: #0f2e2b;
     --adm-sidebar-hover: #164340;
@@ -14,7 +13,6 @@ a { color: var(--adm-primary); }
 
 .adm-wrapper { display: flex; min-height: 100vh; }
 
-/* Sol menü */
 .adm-sidebar { width: 240px; background: var(--adm-sidebar); color: #cfe3e0; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; transition: margin .2s; }
 .adm-brand { display: block; padding: 1.2rem 1.25rem; color: #fff; text-decoration: none; font-weight: 700; font-size: 1.15rem; border-bottom: 1px solid rgba(255,255,255,.08); }
 .adm-brand i { color: #5eead4; }
@@ -26,7 +24,6 @@ a { color: var(--adm-primary); }
 .adm-menu a:hover { background: var(--adm-sidebar-hover); color: #fff; }
 .adm-menu a.active { background: var(--adm-primary); color: #fff; }
 
-/* Ana alan */
 .adm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .adm-topbar { background: #fff; border-bottom: 1px solid var(--adm-border); padding: .75rem 1.5rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 10; }
 .adm-page-title { font-size: 1.15rem; font-weight: 600; margin: 0; }
@@ -36,14 +33,12 @@ a { color: var(--adm-primary); }
 @keyframes admPulse { 50% { box-shadow: 0 0 0 6px rgba(34,197,94,0); } }
 .adm-notif-menu { width: 320px; max-height: 380px; overflow-y: auto; }
 
-/* Kartlar */
 .adm-card { background: #fff; border: 1px solid var(--adm-border); border-radius: 12px; overflow: hidden; }
 .adm-card-header { display: flex; justify-content: space-between; align-items: center; padding: .9rem 1.1rem; border-bottom: 1px solid var(--adm-border); gap: .5rem; flex-wrap: wrap; }
 .adm-card-header h2 { font-size: 1rem; font-weight: 600; margin: 0; }
 .adm-card .table thead td { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; font-weight: 600; background: #fafafa; }
 .adm-card .table td { padding-left: 1.1rem; }
 
-/* İstatistik kutuları */
 .adm-stat { background: #fff; border: 1px solid var(--adm-border); border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: .8rem; }
 .adm-stat i { width: 42px; height: 42px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #fff; }
 .adm-stat span { display: block; font-size: .78rem; color: #6b7280; }
@@ -52,7 +47,6 @@ a { color: var(--adm-primary); }
 .bg-teal { background: #0f766e; } .bg-blue { background: #2563eb; } .bg-amber { background: #d97706; }
 .bg-purple { background: #7c3aed; } .bg-pink { background: #db2777; } .bg-red { background: #dc2626; }
 
-/* Canlı akış */
 .adm-feed { list-style: none; margin: 0; padding: .8rem 1.1rem; max-height: 330px; overflow-y: auto; }
 .adm-feed li { padding: .55rem 0; border-bottom: 1px dashed var(--adm-border); font-size: .85rem; }
 .adm-feed li:last-child { border-bottom: 0; }

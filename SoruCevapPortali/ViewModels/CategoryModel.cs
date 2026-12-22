@@ -2,8 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SoruCevapPortali.ViewModels
 {
-    // Formlarda Entity yerine ViewModel kullanırız: sadece formda olması gereken alanlar
-    // ve doğrulama (validation) kuralları burada bulunur.
     public class CategoryModel
     {
         public int Id { get; set; }
@@ -23,5 +21,7 @@ namespace SoruCevapPortali.ViewModels
 
         [Display(Name = "Aktif")]
         public bool IsActive { get; set; } = true;
+
+        public int QuestionCount { get; set; }
     }
 }

@@ -18,7 +18,6 @@
     <form id="afToken">@Html.AntiForgeryToken()</form>
 
     <div class="adm-wrapper">
-        <!-- SOL MENÜ -->
         <aside class="adm-sidebar" id="admSidebar">
             <a class="adm-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">
                 <i class="bi bi-chat-square-quote-fill"></i> <span>SoruCevap</span>
@@ -36,6 +35,7 @@
 
                 <div class="adm-menu-title">Üyelik</div>
                 <a class="@Active("User")" asp-area="Admin" asp-controller="User" asp-action="Index"><i class="bi bi-people"></i> Kullanıcılar</a>
+                <a class="@Active("Role")" asp-area="Admin" asp-controller="Role" asp-action="Index"><i class="bi bi-shield-check"></i> Roller</a>
 
                 <div class="adm-menu-title">Site</div>
                 <a asp-area="" asp-controller="Home" asp-action="Index" target="_blank"><i class="bi bi-box-arrow-up-right"></i> Siteyi Görüntüle</a>
@@ -43,17 +43,29 @@
         </aside>
 
         <div class="adm-main">
-            <!-- ÜST BAR -->
             <header class="adm-topbar">
                 <button class="btn btn-light btn-sm d-lg-none" id="admToggle" aria-label="Menü"><i class="bi bi-list"></i></button>
                 <h1 class="adm-page-title">@ViewData["Title"]</h1>
                 <div class="d-flex align-items-center gap-3 ms-auto">
+                    <span class="adm-online" title="Şu an sitede bağlı kullanıcı sayısı (SignalR)">
+                        <span class="adm-dot"></span> <strong id="onlineCount">-</strong> çevrimiçi
+                    </span>
+                    <div class="dropdown">
+                        <button class="btn btn-light btn-sm position-relative" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Bildirimler">
+                            <i class="bi bi-bell"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notifBadge">0</span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end adm-notif-menu">
+                            <h6 class="dropdown-header">Canlı Bildirimler</h6>
+                            <div id="notifList"><div class="dropdown-item-text small text-muted" id="notifEmpty">Henüz yeni bildirim yok.</div></div>
+                        </div>
+                    </div>
                     <div class="dropdown">
                         <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle"></i> @User.Identity.Name
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><span class="dropdown-item-text small text-muted">@User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value</span></li>
+                            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Profile">Profilim</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
@@ -89,6 +101,7 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/microsoft/signalr/dist/browser/signalr.min.js"></script>
     <script src="~/js/admin.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

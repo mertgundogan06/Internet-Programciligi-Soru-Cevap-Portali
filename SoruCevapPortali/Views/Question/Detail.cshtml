@@ -1,0 +1,178 @@
+@model QuestionDetailViewModel
+@{
+    ViewData["Title"] = Model.Question.Title;
+    var q = Model.Question;
+    bool signedIn = User.Identity.IsAuthenticated;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Sorular</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" asp-route-categoryId="@q.CategoryId">@q.Category.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Soru #@q.Id</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-lg-9">
+        <article class="sc-post">
+            <h1 class="h3 mb-2">@q.Title</h1>
+            <div class="small text-muted mb-3 d-flex flex-wrap gap-3">
+                <span><i class="bi bi-clock"></i> @q.Created.TimeAgo()</span>
+                <span><i class="bi bi-eye"></i> @q.ViewCount görüntülenme</span>
+                @if (q.Updated > q.Created.AddMinutes(1))
+                {
+                    <span><i class="bi bi-pencil"></i> düzenlendi @q.Updated.TimeAgo()</span>
+                }
+                @if (!q.IsActive)
+                {
+                    <span class="badge bg-danger">Yönetici tarafından yayından kaldırıldı</span>
+                }
+            </div>
+            <hr />
+            <div class="d-flex">
+                <div class="sc-vote" data-type="question" data-id="@q.Id">
+                    <button class="sc-vote-btn @(Model.MyQuestionVote == 1 ? "active" : "")" data-value="1" title="Bu soru faydalı" aria-label="Yukarı oy"><i class="bi bi-caret-up-fill"></i></button>
+                    <span class="sc-vote-score">@Model.QuestionScore</span>
+                    <button class="sc-vote-btn @(Model.MyQuestionVote == -1 ? "active" : "")" data-value="-1" title="Bu soru faydasız" aria-label="Aşağı oy"><i class="bi bi-caret-down-fill"></i></button>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <div class="sc-content">@q.Content</div>
+
+                    <div class="d-flex flex-wrap gap-1 mt-3">
+                        @foreach (var tag in q.Tags)
+                        {
+                            <a class="sc-tag" asp-controller="Home" asp-action="Index" asp-route-tag="@tag.Name">@tag.Name</a>
+                        }
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-end mt-4 gap-2">
+                        <div>
+                            @if (Model.IsOwner)
+                            {
+                                <a asp-action="Edit" asp-route-id="@q.Id" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Düzenle</a>
+                                <a asp-action="Delete" asp-route-id="@q.Id" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Sil</a>
+                            }
+                        </div>
+                        <div class="sc-usercard">
+                            <small class="text-muted d-block">soran</small>
+                            <a class="d-flex align-items-center text-decoration-none" asp-controller="Account" asp-action="Profile" asp-route-id="@q.User.UserName">
+                                <span class="sc-avatar sc-avatar-sm me-2">@TimeHelper.Initials(q.User.FullName ?? q.User.UserName)</span>
+                                <span>@q.User.UserName</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <h2 class="h5 mt-4 mb-3"><span id="answerCount">@Model.Answers.Count</span> Cevap</h2>
+
+        @foreach (var answer in Model.Answers)
+        {
+            int answerScore = answer.Votes.Sum(x => x.Value);
+            int myVote = Model.MyAnswerVotes.ContainsKey(answer.Id) ? Model.MyAnswerVotes[answer.Id] : 0;
+
+            <article class="sc-post sc-answer @(answer.IsAccepted ? "accepted" : "")" id="cevap-@answer.Id">
+                <div class="d-flex">
+                    <div class="sc-vote" data-type="answer" data-id="@answer.Id">
+                        <button class="sc-vote-btn @(myVote == 1 ? "active" : "")" data-value="1" title="Bu cevap faydalı" aria-label="Yukarı oy"><i class="bi bi-caret-up-fill"></i></button>
+                        <span class="sc-vote-score">@answerScore</span>
+                        <button class="sc-vote-btn @(myVote == -1 ? "active" : "")" data-value="-1" title="Bu cevap faydasız" aria-label="Aşağı oy"><i class="bi bi-caret-down-fill"></i></button>
+
+                        @if (Model.IsOwner)
+                        {
+                            <button class="sc-accept-btn mt-2 @(answer.IsAccepted ? "active" : "")" data-id="@answer.Id" title="En iyi cevap olarak işaretle" aria-label="En iyi cevap">
+                                <i class="bi bi-check-circle-fill"></i>
+                            </button>
+                        }
+                        else if (answer.IsAccepted)
+                        {
+                            <span class="sc-accept-btn active mt-2" title="En iyi cevap"><i class="bi bi-check-circle-fill"></i></span>
+                        }
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <div class="sc-accepted-label mb-2"><i class="bi bi-patch-check-fill"></i> En İyi Cevap</div>
+                        @if (!answer.IsActive)
+                        {
+                            <div class="badge bg-danger mb-2">Bu cevap yönetici tarafından gizlendi</div>
+                        }
+                        <div class="sc-content">@answer.Content</div>
+                        <div class="d-flex justify-content-between align-items-end mt-3">
+                            <div>
+                                @if (answer.UserId == Model.CurrentUserId)
+                                {
+                                    <button class="btn btn-link btn-sm text-danger p-0 sc-answer-delete" data-id="@answer.Id"><i class="bi bi-trash"></i> Sil</button>
+                                }
+                            </div>
+                            <div class="sc-usercard">
+                                <small class="text-muted d-block">cevaplayan · @answer.Created.TimeAgo()</small>
+                                <a class="d-flex align-items-center text-decoration-none" asp-controller="Account" asp-action="Profile" asp-route-id="@answer.User.UserName">
+                                    <span class="sc-avatar sc-avatar-sm me-2">@TimeHelper.Initials(answer.User.FullName ?? answer.User.UserName)</span>
+                                    <span>@answer.User.UserName</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+
+        <div class="sc-post mt-4" id="cevap-yaz">
+            <h3 class="h5">Cevabınız</h3>
+            @if (!q.IsActive)
+            {
+                <div class="alert alert-warning mb-0">Bu soru yayından kaldırıldığı için cevap yazılamaz.</div>
+            }
+            else if (signedIn)
+            {
+                <form asp-controller="Answer" asp-action="Add" method="post">
+                    <input type="hidden" asp-for="NewAnswer.QuestionId" />
+                    <div class="mb-2">
+                        <textarea asp-for="NewAnswer.Content" class="form-control" rows="6" placeholder="Bildiklerinizi açık ve anlaşılır şekilde paylaşın..."></textarea>
+                        <span class="text-danger" asp-validation-for="NewAnswer.Content"></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> Cevabı Gönder</button>
+                </form>
+            }
+            else
+            {
+                <p class="mb-0">
+                    Cevap yazmak için
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">giriş yapın</a> veya
+                    <a asp-controller="Account" asp-action="Register">ücretsiz kayıt olun</a>.
+                </p>
+            }
+        </div>
+    </div>
+
+    <aside class="col-lg-3">
+        <div class="sc-side mb-3">
+            <h6 class="sc-side-title">Soru Bilgileri</h6>
+            <dl class="row small mb-0">
+                <dt class="col-6 fw-normal text-muted">Kategori</dt>
+                <dd class="col-6"><a asp-controller="Home" asp-action="Index" asp-route-categoryId="@q.CategoryId">@q.Category.Name</a></dd>
+                <dt class="col-6 fw-normal text-muted">Soruldu</dt>
+                <dd class="col-6">@q.Created.ToString("dd.MM.yyyy")</dd>
+                <dt class="col-6 fw-normal text-muted">Görüntülenme</dt>
+                <dd class="col-6">@q.ViewCount</dd>
+                <dt class="col-6 fw-normal text-muted">Durum</dt>
+                <dd class="col-6">
+                    @if (Model.Answers.Any(x => x.IsAccepted))
+                    {
+                        <span class="badge bg-success">Çözüldü</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Açık</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+        <a asp-action="Ask" class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Yeni Soru Sor</a>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

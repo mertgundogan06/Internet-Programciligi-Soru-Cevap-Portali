@@ -1,56 +1,75 @@
 using Microsoft.EntityFrameworkCore;
 using SoruCevapPortali.Data;
 using SoruCevapPortali.Models;
+using SoruCevapPortali.ViewModels;
 
 namespace SoruCevapPortali.Repositories
 {
-    public class UserRepository : GenericRepository<User>
+    public class UserRepository
     {
-        public UserRepository(AppDbContext context) : base(context)
+        private readonly AppDbContext _context;
+
+        public UserRepository(AppDbContext context)
         {
+            _context = context;
         }
 
-        // Giriş için: kullanıcı adı veya e-posta ile arama
-        public async Task<User> GetByUserNameOrEmailAsync(string value)
+        public async Task<int> GetPointAsync(string userId)
         {
-            return await _dbSet.FirstOrDefaultAsync(x => x.UserName == value || x.Email == value);
+            int questionUp = await _context.QuestionVotes.CountAsync(x => x.Question.UserId == userId && x.Value > 0);
+            int questionDown = await _context.QuestionVotes.CountAsync(x => x.Question.UserId == userId && x.Value < 0);
+            int answerUp = await _context.AnswerVotes.CountAsync(x => x.Answer.UserId == userId && x.Value > 0);
+            int answerDown = await _context.AnswerVotes.CountAsync(x => x.Answer.UserId == userId && x.Value < 0);
+            int accepted = await _context.Answers.CountAsync(x => x.UserId == userId && x.IsAccepted);
+
+            int point = questionUp * 5 + answerUp * 10 + accepted * 15 - (questionDown + answerDown) * 2;
+            return point < 0 ? 0 : point;
         }
 
-        // Kullanıcılar sayfası: soru ve cevap sayıları ile birlikte
-        public async Task<List<User>> GetListWithCountsAsync()
+        public async Task<List<TopUserModel>> GetTopUsersAsync(int count)
         {
-            return await _dbSet.Include(x => x.Questions)
-                               .Include(x => x.Answers)
-                               .AsSplitQuery()
-                               .OrderBy(x => x.UserName)
-                               .ToListAsync();
+            var list = await _context.Answers
+                .Where(x => x.IsActive)
+                .GroupBy(x => x.UserId)
+                .Select(g => new { UserId = g.Key, Count = g.Count() })
+                .OrderByDescending(x => x.Count)
+                .Take(count)
+                .ToListAsync();
+
+            var ids = list.Select(x => x.UserId).ToList();
+            var users = await _context.Users.Where(x => ids.Contains(x.Id)).ToListAsync();
+
+            return list.Select(x => new TopUserModel
+            {
+                UserName = users.FirstOrDefault(u => u.Id == x.UserId)?.UserName,
+                FullName = users.FirstOrDefault(u => u.Id == x.UserId)?.FullName,
+                AnswerCount = x.Count
+            }).Where(x => x.UserName != null).ToList();
         }
 
-        // Aynı kullanıcı adı / e-posta başka bir kullanıcıda var mı? (id: düzenlenen kullanıcı hariç)
-        public async Task<bool> UserNameExistsAsync(string userName, int id = 0)
+        public async Task<int> GetQuestionCountAsync(string userId)
         {
-            return await _dbSet.AnyAsync(x => x.UserName == userName && x.Id != id);
+            return await _context.Questions.CountAsync(x => x.UserId == userId);
         }
 
-        public async Task<bool> EmailExistsAsync(string email, int id = 0)
+        public async Task<int> GetAnswerCountAsync(string userId)
         {
-            return await _dbSet.AnyAsync(x => x.Email == email && x.Id != id);
+            return await _context.Answers.CountAsync(x => x.UserId == userId);
         }
 
-        // Kullanıcı silinmeden önce ona ait cevaplar ve sorular silinir
-        // (veritabanında kullanıcı ilişkileri Restrict olduğu için).
-        public async Task DeleteWithContentAsync(int id)
+        public async Task DeleteUserContentAsync(string userId)
         {
-            var answers = await _context.Answers.Where(x => x.UserId == id).ToListAsync();
+            var questionVotes = await _context.QuestionVotes.Where(x => x.UserId == userId).ToListAsync();
+            _context.QuestionVotes.RemoveRange(questionVotes);
+
+            var answerVotes = await _context.AnswerVotes.Where(x => x.UserId == userId).ToListAsync();
+            _context.AnswerVotes.RemoveRange(answerVotes);
+
+            var answers = await _context.Answers.Where(x => x.UserId == userId).ToListAsync();
             _context.Answers.RemoveRange(answers);
 
-            // Sorular silinince başkalarının bu sorulara yazdığı cevaplar da (cascade) silinir
-            var questions = await _context.Questions.Where(x => x.UserId == id).ToListAsync();
+            var questions = await _context.Questions.Where(x => x.UserId == userId).ToListAsync();
             _context.Questions.RemoveRange(questions);
-
-            var user = await _dbSet.FindAsync(id);
-            if (user != null)
-                _dbSet.Remove(user);
 
             await _context.SaveChangesAsync();
         }

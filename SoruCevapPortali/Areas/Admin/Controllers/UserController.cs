@@ -1,116 +1,125 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using SoruCevapPortali.Helpers;
+using Microsoft.EntityFrameworkCore;
 using SoruCevapPortali.Models;
 using SoruCevapPortali.Repositories;
 using SoruCevapPortali.ViewModels;
-using System.Security.Claims;
 
 namespace SoruCevapPortali.Areas.Admin.Controllers
 {
-    // Kullanıcı yönetimi: listeleme, ekleme, düzenleme, silme, aktif/pasif
     [Area("Admin")]
     [Authorize(Roles = "Admin")]
     public class UserController : Controller
     {
+        private readonly UserManager<AppUser> _userManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly UserRepository _userRepository;
+        private readonly IMapper _mapper;
 
-        public UserController(UserRepository userRepository)
+        public UserController(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager,
+                              UserRepository userRepository, IMapper mapper)
         {
+            _mapper = mapper;
+            _userManager = userManager;
+            _roleManager = roleManager;
             _userRepository = userRepository;
         }
 
-        private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
-
         public async Task<IActionResult> Index()
         {
-            var users = await _userRepository.GetListWithCountsAsync();
-            return View(users);
-        }
-
-        public IActionResult Add()
-        {
-            return View(new UserAddModel());
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Add(UserAddModel model)
-        {
-            if (await _userRepository.UserNameExistsAsync(model.UserName))
-                ModelState.AddModelError("UserName", "Bu kullanıcı adı zaten kullanılıyor!");
-            if (await _userRepository.EmailExistsAsync(model.Email))
-                ModelState.AddModelError("Email", "Bu e-posta zaten kayıtlı!");
-
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var user = new User
+            var users = await _userManager.Users.OrderByDescending(x => x.Created).ToListAsync();
+            var model = new List<UserModel>();
+            foreach (var user in users)
             {
-                UserName = model.UserName.Trim(),
-                FullName = model.FullName.Trim(),
-                Email = model.Email.Trim(),
-                Role = model.Role,
-                IsActive = model.IsActive,
-                PasswordHash = PasswordHelper.HashPassword(model.Password)   // şifre hash'lenerek saklanır
-            };
-            await _userRepository.AddAsync(user);
-            TempData["Message"] = "Kullanıcı eklendi.";
-            return RedirectToAction("Index");
+                var item = _mapper.Map<UserModel>(user);
+                item.Roles = (await _userManager.GetRolesAsync(user)).ToList();
+                model.Add(item);
+            }
+            return View(model);
         }
 
-        public async Task<IActionResult> Update(int id)
+        public async Task<IActionResult> Roles(string id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id);
             if (user == null)
                 return NotFound();
 
-            var model = new UserUpdateModel
+            var model = new UserRoleModel { UserId = user.Id, UserName = user.UserName };
+            var roles = await _roleManager.Roles.OrderBy(x => x.Name).ToListAsync();
+            foreach (var role in roles)
             {
-                Id = user.Id,
-                UserName = user.UserName,
-                FullName = user.FullName,
-                Email = user.Email,
-                Role = user.Role,
-                IsActive = user.IsActive
-            };
+                model.Roles.Add(new RoleCheckModel
+                {
+                    RoleName = role.Name,
+                    IsSelected = await _userManager.IsInRoleAsync(user, role.Name)
+                });
+            }
             return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Update(UserUpdateModel model)
+        public async Task<IActionResult> Roles(UserRoleModel model)
         {
-            if (await _userRepository.UserNameExistsAsync(model.UserName, model.Id))
-                ModelState.AddModelError("UserName", "Bu kullanıcı adı zaten kullanılıyor!");
-            if (await _userRepository.EmailExistsAsync(model.Email, model.Id))
-                ModelState.AddModelError("Email", "Bu e-posta zaten kayıtlı!");
-            if (model.Id == CurrentUserId && (model.Role != "Admin" || !model.IsActive))
-                ModelState.AddModelError("", "Kendi yetkinizi düşüremez veya kendinizi pasif yapamazsınız!");
-
-            if (!ModelState.IsValid)
-                return View(model);
-
-            var user = await _userRepository.GetByIdAsync(model.Id);
+            var user = await _userManager.FindByIdAsync(model.UserId);
             if (user == null)
                 return NotFound();
 
-            user.UserName = model.UserName.Trim();
-            user.FullName = model.FullName.Trim();
-            user.Email = model.Email.Trim();
-            user.Role = model.Role;
-            user.IsActive = model.IsActive;
-            if (!string.IsNullOrEmpty(model.NewPassword))
-                user.PasswordHash = PasswordHelper.HashPassword(model.NewPassword);
+            if (user.Id == _userManager.GetUserId(User) &&
+                !model.Roles.Any(x => x.RoleName == "Admin" && x.IsSelected))
+            {
+                TempData["Error"] = "Kendi Admin yetkinizi kaldıramazsınız!";
+                return RedirectToAction("Roles", new { id = user.Id });
+            }
 
-            await _userRepository.UpdateAsync(user);
-            TempData["Message"] = "Kullanıcı güncellendi.";
+            var currentRoles = await _userManager.GetRolesAsync(user);
+            var selectedRoles = model.Roles.Where(x => x.IsSelected).Select(x => x.RoleName).ToList();
+
+            await _userManager.AddToRolesAsync(user, selectedRoles.Except(currentRoles));
+            await _userManager.RemoveFromRolesAsync(user, currentRoles.Except(selectedRoles));
+
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            TempData["Message"] = $"{user.UserName} kullanıcısının rolleri güncellendi.";
             return RedirectToAction("Index");
         }
 
-        public async Task<IActionResult> Delete(int id)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleLock(string id)
         {
-            var user = await _userRepository.GetByIdAsync(id);
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null)
+                return Json(new ResultModel { Status = false, Message = "Kullanıcı bulunamadı." });
+
+            if (user.Id == _userManager.GetUserId(User))
+                return Json(new ResultModel { Status = false, Message = "Kendinizi engelleyemezsiniz!" });
+
+            bool isLocked = user.LockoutEnd.HasValue && user.LockoutEnd.Value > DateTimeOffset.Now;
+            if (isLocked)
+            {
+                await _userManager.SetLockoutEndDateAsync(user, null);
+            }
+            else
+            {
+                await _userManager.SetLockoutEnabledAsync(user, true);
+                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            }
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            return Json(new ResultModel
+            {
+                Status = true,
+                Message = isLocked ? "Kullanıcının engeli kaldırıldı." : "Kullanıcı engellendi.",
+                Data = !isLocked
+            });
+        }
+
+        public async Task<IActionResult> Delete(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
             if (user == null)
                 return NotFound();
             return View(user);
@@ -118,33 +127,22 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(User model)
+        public async Task<IActionResult> Delete(AppUser model)
         {
-            if (model.Id == CurrentUserId)
+            var user = await _userManager.FindByIdAsync(model.Id);
+            if (user == null)
+                return NotFound();
+
+            if (user.Id == _userManager.GetUserId(User))
             {
                 TempData["Error"] = "Kendi hesabınızı silemezsiniz!";
                 return RedirectToAction("Index");
             }
-            await _userRepository.DeleteWithContentAsync(model.Id);
+
+            await _userRepository.DeleteUserContentAsync(user.Id);
+            await _userManager.DeleteAsync(user);
             TempData["Message"] = "Kullanıcı ve tüm içerikleri silindi.";
             return RedirectToAction("Index");
-        }
-
-        // AJAX: kullanıcıyı aktif / pasif yap (pasif kullanıcı giriş yapamaz)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ToggleActive(int id)
-        {
-            if (id == CurrentUserId)
-                return Json(new ResultModel { Status = false, Message = "Kendinizi pasif yapamazsınız!" });
-
-            var user = await _userRepository.GetByIdAsync(id);
-            if (user == null)
-                return Json(new ResultModel { Status = false, Message = "Kullanıcı bulunamadı." });
-
-            user.IsActive = !user.IsActive;
-            await _userRepository.UpdateAsync(user);
-            return Json(new ResultModel { Status = true, Message = user.IsActive ? "Kullanıcı aktif edildi." : "Kullanıcı pasif yapıldı.", Data = user.IsActive });
         }
     }
 }

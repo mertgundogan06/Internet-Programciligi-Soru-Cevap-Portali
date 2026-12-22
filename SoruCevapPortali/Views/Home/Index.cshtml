@@ -1,23 +1,120 @@
+@model QuestionListViewModel
 @{
-    ViewData["Title"] = "Ana Sayfa";
+    ViewData["Title"] = "Sorular";
+    var sorts = new Dictionary<string, string>
+    {
+        { "", "En Yeni" },
+        { "populer", "Popüler" },
+        { "cevapsiz", "Cevapsız" },
+        { "cozulmus", "Çözülmüş" }
+    };
+    string currentSort = Model.Sort ?? "";
 }
-<div class="sc-hero mb-4">
-    <div>
-        <h1>Takıldığın yerde sor, bildiğini paylaş.</h1>
-        <p>SoruCevap Portalı; öğrencilerin ve yazılımcıların birbirine soru sorup cevap verebildiği bir bilgi paylaşım platformudur.</p>
-    </div>
-    @if (User.IsInRole("Admin"))
-    {
-        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-light btn-lg fw-semibold"><i class="bi bi-speedometer2"></i> Yönetim Paneli</a>
-    }
-    else
-    {
-        <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg fw-semibold"><i class="bi bi-box-arrow-in-right"></i> Giriş Yap</a>
-    }
-</div>
 
-<div class="alert alert-info">
-    <i class="bi bi-info-circle"></i>
-    Kullanıcı arayüzü (soru listesi, soru sorma, cevap yazma) projenin final aşamasında eklenecektir.
-    Ara sınav kapsamında veritabanı, repository yapısı, cookie bazlı oturum ve yönetim paneli tamamlanmıştır.
+<div class="row g-4">
+    <div class="col-lg-9">
+        @if (string.IsNullOrEmpty(Model.Q) && !Model.CategoryId.HasValue && string.IsNullOrEmpty(Model.Tag) && Model.Page == 1)
+        {
+            <div class="sc-hero mb-4">
+                <div>
+                    <h1>Takıldığın yerde sor, bildiğini paylaş.</h1>
+                    <p>Yazılımdan veritabanına, binlerce sorunun cevabı burada. Sorunu sor, topluluk cevaplasın.</p>
+                </div>
+                <a asp-controller="Question" asp-action="Ask" class="btn btn-light btn-lg fw-semibold">
+                    <i class="bi bi-question-circle"></i> Soru Sor
+                </a>
+            </div>
+        }
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+            <div>
+                <h2 class="h4 mb-0">@Model.Title</h2>
+                <small class="text-muted">@Model.TotalCount soru</small>
+            </div>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Sıralama">
+                @foreach (var s in sorts)
+                {
+                    <a class="btn @(currentSort == s.Key ? "btn-primary" : "btn-outline-secondary")"
+                       asp-action="Index" asp-route-sort="@s.Key" asp-route-q="@Model.Q"
+                       asp-route-categoryId="@Model.CategoryId" asp-route-tag="@Model.Tag">@s.Value</a>
+                }
+            </div>
+        </div>
+
+        @if (Model.Questions.Count == 0)
+        {
+            <div class="alert alert-info">
+                Aradığınız kriterlere uygun soru bulunamadı.
+                <a asp-controller="Question" asp-action="Ask" class="alert-link">İlk soruyu sen sor!</a>
+            </div>
+        }
+
+        <div class="sc-list">
+            @foreach (var question in Model.Questions)
+            {
+                <partial name="_QuestionCard" model="question" />
+            }
+        </div>
+
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Sayfalar">
+                <ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= Model.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == Model.Page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-sort="@Model.Sort"
+                               asp-route-q="@Model.Q" asp-route-categoryId="@Model.CategoryId" asp-route-tag="@Model.Tag">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+
+    <aside class="col-lg-3">
+        <div class="sc-side mb-4">
+            <h6 class="sc-side-title">Kategoriler</h6>
+            <div class="list-group list-group-flush">
+                <a asp-action="Index" class="list-group-item list-group-item-action @(Model.CategoryId == null ? "active" : "")">
+                    <i class="bi bi-grid me-2"></i>Tümü
+                </a>
+                @foreach (var category in Model.Categories)
+                {
+                    <a asp-action="Index" asp-route-categoryId="@category.Id"
+                       class="list-group-item list-group-item-action @(Model.CategoryId == category.Id ? "active" : "")">
+                        <i class="bi bi-@(category.Icon ?? "folder") me-2"></i>@category.Name
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (Model.PopularTags.Count > 0)
+        {
+            <div class="sc-side mb-4">
+                <h6 class="sc-side-title">Popüler Etiketler</h6>
+                <div class="d-flex flex-wrap gap-1">
+                    @foreach (var tag in Model.PopularTags)
+                    {
+                        <a class="sc-tag" asp-action="Index" asp-route-tag="@tag.Name">@tag.Name <small>×@tag.Questions.Count</small></a>
+                    }
+                </div>
+            </div>
+        }
+
+        @if (Model.TopUsers.Count > 0)
+        {
+            <div class="sc-side">
+                <h6 class="sc-side-title">En Çok Cevap Verenler</h6>
+                @foreach (var user in Model.TopUsers)
+                {
+                    <a class="d-flex align-items-center mb-2 text-decoration-none text-body" asp-controller="Account" asp-action="Profile" asp-route-id="@user.UserName">
+                        <span class="sc-avatar sc-avatar-sm me-2">@TimeHelper.Initials(user.FullName ?? user.UserName)</span>
+                        <span class="flex-grow-1">@user.UserName</span>
+                        <span class="badge bg-light text-dark">@user.AnswerCount cevap</span>
+                    </a>
+                }
+            </div>
+        }
+    </aside>
 </div>

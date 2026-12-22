@@ -10,6 +10,11 @@ namespace SoruCevapPortali.Repositories
         {
         }
 
+        public async Task<Answer> GetWithQuestionAsync(int id)
+        {
+            return await _dbSet.Include(x => x.Question).FirstOrDefaultAsync(x => x.Id == id);
+        }
+
         public async Task<List<Answer>> GetListWithDetailsAsync()
         {
             return await _dbSet.Include(x => x.User)
@@ -18,17 +23,15 @@ namespace SoruCevapPortali.Repositories
                                .ToListAsync();
         }
 
-        public async Task<List<Answer>> GetLatestAsync(int count)
+        public async Task<List<Answer>> GetByUserAsync(string userId)
         {
-            return await _dbSet.Include(x => x.User)
-                               .Include(x => x.Question)
+            return await _dbSet.Include(x => x.Question)
+                               .Include(x => x.Votes)
+                               .Where(x => x.UserId == userId && x.IsActive)
                                .OrderByDescending(x => x.Created)
-                               .Take(count)
                                .ToListAsync();
         }
 
-        // Bir soruda sadece bir cevap "en iyi cevap" olabilir.
-        // Seçilen cevap zaten kabul edilmişse işaret kaldırılır (aç/kapa).
         public async Task<bool> ToggleAcceptAsync(Answer answer)
         {
             bool newValue = !answer.IsAccepted;

@@ -4,13 +4,14 @@ namespace SoruCevapPortali.Models
     {
         public string Content { get; set; }
 
-        // Soru sahibinin "en iyi cevap" olarak işaretlediği cevap
         public bool IsAccepted { get; set; }
 
         public int QuestionId { get; set; }
         public Question Question { get; set; }
 
-        public int UserId { get; set; }
-        public User User { get; set; }
+        public string UserId { get; set; }
+        public AppUser User { get; set; }
+
+        public ICollection<AnswerVote> Votes { get; set; }
     }
 }

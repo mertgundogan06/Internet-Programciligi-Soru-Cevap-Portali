@@ -15,7 +15,6 @@ namespace SoruCevapPortali.Repositories
             return await _dbSet.Where(x => x.IsActive).OrderBy(x => x.Name).ToListAsync();
         }
 
-        // Kategoriler + her kategorideki aktif soru sayısı (yan menü için)
         public async Task<List<Category>> GetListWithQuestionsAsync()
         {
             return await _dbSet.Include(x => x.Questions).OrderBy(x => x.Name).ToListAsync();

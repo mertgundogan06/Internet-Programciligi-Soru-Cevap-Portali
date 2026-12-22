@@ -10,8 +10,6 @@ namespace SoruCevapPortali.Repositories
         {
         }
 
-        // "csharp, mvc, ef core" şeklindeki metni etiket listesine çevirir.
-        // Veritabanında olmayan etiketleri yeni oluşturur, olanları tekrar kullanır.
         public async Task<List<Tag>> GetOrCreateAsync(string tagText)
         {
             var result = new List<Tag>();
@@ -19,7 +17,7 @@ namespace SoruCevapPortali.Repositories
                 return result;
 
             var names = tagText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                               .Select(x => x.ToLowerInvariant().Replace(" ", "-"))   // Invariant: Türkçe kültürde "I" -> "ı" olmasın
+                               .Select(x => x.ToLowerInvariant().Replace(" ", "-"))
                                .Where(x => x.Length <= 30)
                                .Distinct()
                                .Take(5)
@@ -38,7 +36,6 @@ namespace SoruCevapPortali.Repositories
             return result;
         }
 
-        // En çok kullanılan etiketler
         public async Task<List<Tag>> GetPopularAsync(int count)
         {
             return await _dbSet.Include(x => x.Questions)

@@ -1,30 +1,26 @@
-// ===================== SoruCevap - Yönetim Paneli JavaScript (AJAX) =====================
-
-// Sayfadaki gizli formdan Anti-Forgery token'ı okunur.
-// POST yapan her AJAX isteğine eklenir; controller'daki [ValidateAntiForgeryToken] bunu kontrol eder (CSRF koruması).
 function getToken() {
     return $('#afToken input[name="__RequestVerificationToken"]').val();
 }
 
-// Sağ altta bildirim (toast) gösterir
 function showToast(message, type) {
     type = type || 'success';
     var html = '<div class="toast align-items-center text-white bg-' + type + ' border-0" role="alert" aria-live="assertive" aria-atomic="true">' +
         '<div class="d-flex"><div class="toast-body">' + $('<div>').text(message).html() + '</div>' +
         '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button></div></div>';
     var $toast = $(html).appendTo('#toastArea');
-    var toast = new bootstrap.Toast($toast[0], { delay: 4000 });
+    var toast = new bootstrap.Toast($toast[0], { delay: 5000 });
     toast.show();
     $toast.on('hidden.bs.toast', function () { $toast.remove(); });
 }
 
+function escapeHtml(text) {
+    return $('<div>').text(text).html();
+}
+
 $(function () {
 
-    // Mobilde sol menüyü aç/kapat
     $('#admToggle').on('click', function () { $('#admSidebar').toggleClass('open'); });
 
-    // ---------- AJAX: Aktif / Pasif değiştirme (kategori, soru, cevap, kullanıcı) ----------
-    // Butondaki data-url adresine POST atılır, gelen JSON'a göre rozet değiştirilir. Sayfa yenilenmez.
     $(document).on('click', '.adm-toggle', function () {
         var $btn = $(this);
         $.ajax({
@@ -46,7 +42,6 @@ $(function () {
         });
     });
 
-    // ---------- AJAX: Silme (cevap, etiket) - satır sayfadan kaldırılır ----------
     $(document).on('click', '.adm-delete', function () {
         if (!confirm('Bu kayıt silinecek, emin misiniz?')) return;
         var $btn = $(this);
@@ -67,28 +62,84 @@ $(function () {
         });
     });
 
-    // ---------- AJAX: En iyi cevap olarak işaretle / işareti kaldır ----------
-    $(document).on('click', '.adm-accept', function () {
+    $(document).on('click', '.adm-lock', function () {
         var $btn = $(this);
         $.ajax({
-            url: '/Admin/Answer/Accept',
+            url: '/Admin/User/ToggleLock',
             type: 'POST',
             data: { id: $btn.data('id') },
             headers: { 'RequestVerificationToken': getToken() },
             success: function (res) {
                 if (res.status) {
-                    $('.adm-accept').removeClass('btn-success').addClass('btn-outline-success').html('<i class="bi bi-check-lg"></i> En iyi yap');
-                    $('.adm-accepted-badge').addClass('d-none');
-                    if (res.data) {
-                        $btn.removeClass('btn-outline-success').addClass('btn-success').html('<i class="bi bi-check-lg"></i> En iyi cevap');
-                        $('#row-' + $btn.data('id') + ' .adm-accepted-badge').removeClass('d-none');
-                    }
+                    $btn.html(res.data
+                        ? '<span class="badge bg-danger">Engelli</span>'
+                        : '<span class="badge bg-success">Aktif</span>');
                     showToast(res.message, 'success');
                 } else {
                     showToast(res.message, 'danger');
                 }
-            },
-            error: function () { showToast('İşlem sırasında hata oluştu.', 'danger'); }
+            }
         });
+    });
+
+    var connection = new signalR.HubConnectionBuilder()
+        .withUrl('/genelhub')
+        .withAutomaticReconnect()
+        .build();
+
+    var notifCount = 0;
+
+    function addNotification(icon, html, link) {
+        notifCount++;
+        $('#notifBadge').text(notifCount).removeClass('d-none');
+        $('#notifEmpty').remove();
+        $('#notifList').prepend('<a class="dropdown-item small text-wrap" href="' + link + '"><i class="bi bi-' + icon + ' me-1"></i>' + html + '</a>');
+
+        if ($('#liveFeed').length) {
+            $('#feedEmpty').remove();
+            $('#liveFeed').prepend('<li class="new"><i class="bi bi-' + icon + ' me-1"></i>' + html + '</li>');
+        }
+    }
+
+    function bump(selector) {
+        var $el = $(selector);
+        if ($el.length) {
+            $el.text(parseInt($el.text()) + 1).addClass('bump');
+            setTimeout(function () { $el.removeClass('bump'); }, 1500);
+        }
+    }
+
+    connection.on('YeniSoru', function (data) {
+        addNotification('question-circle',
+            '<strong>' + escapeHtml(data.user) + '</strong> yeni soru sordu: ' + escapeHtml(data.title) + ' <span class="text-muted">' + data.date + '</span>',
+            '/Admin/Question/Detail/' + data.id);
+        bump('#statQuestion');
+        showToast('Yeni soru: ' + data.title, 'primary');
+    });
+
+    connection.on('YeniCevap', function (data) {
+        addNotification('chat-left-text',
+            '<strong>' + escapeHtml(data.user) + '</strong> cevap yazdı: ' + escapeHtml(data.title) + ' <span class="text-muted">' + data.date + '</span>',
+            '/Admin/Question/Detail/' + data.questionId);
+        bump('#statAnswer');
+        showToast('Yeni cevap: ' + data.title, 'primary');
+    });
+
+    connection.on('OnlineSayisi', function (count) {
+        $('#onlineCount').text(count);
+    });
+
+    connection.on('Duyuru', function (mesaj, gonderen) {
+        showToast('Duyuru gönderildi: ' + mesaj, 'info');
+    });
+
+    connection.start().catch(function (err) { console.error(err.toString()); });
+
+    $('#announceBtn').on('click', function () {
+        var text = $('#announceText').val().trim();
+        if (!text) { showToast('Duyuru metni boş olamaz.', 'danger'); return; }
+        connection.invoke('DuyuruGonder', text)
+            .then(function () { $('#announceText').val(''); })
+            .catch(function (err) { showToast('Duyuru gönderilemedi: ' + err.toString(), 'danger'); });
     });
 });

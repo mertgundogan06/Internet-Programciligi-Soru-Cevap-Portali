@@ -22,7 +22,6 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             return View(tags);
         }
 
-        // AJAX: etiketi sil (sorulardan da kaldırılır, sorular silinmez)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

@@ -1,0 +1,13 @@
+@model Question
+@{
+    ViewData["Title"] = "Soruyu Sil";
+}
+<h2 class="h4">Soruyu Sil</h2>
+<hr />
+<h5>"@Model.Title" başlıklı soru ve tüm cevapları silinecektir, onaylıyor musunuz?</h5>
+
+<form method="post" asp-action="Delete" class="mt-3">
+    <input type="hidden" asp-for="Id" />
+    <input type="submit" value="Sil" class="btn btn-danger btn-sm" />
+    <a asp-action="Detail" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Vazgeç</a>
+</form>

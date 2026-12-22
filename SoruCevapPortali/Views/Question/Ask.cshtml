@@ -1,0 +1,26 @@
+@model QuestionModel
+@{
+    ViewData["Title"] = "Soru Sor";
+}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h2 class="h4">Soru Sor</h2>
+        <p class="text-muted">İyi bir soru; açık bir başlık, yeterli detay ve doğru etiketlerle daha hızlı cevap alır.</p>
+        <partial name="_QuestionForm" model="Model" />
+    </div>
+    <div class="col-lg-4 d-none d-lg-block">
+        <div class="sc-side">
+            <h6 class="sc-side-title">İyi soru nasıl sorulur?</h6>
+            <ul class="small mb-0 ps-3">
+                <li>Başlıkta sorununu tek cümleyle özetle.</li>
+                <li>Ne denediğini ve hangi hatayı aldığını yaz.</li>
+                <li>Doğru kategoriyi seç.</li>
+                <li>En fazla 5 etiket ekle, virgülle ayır.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

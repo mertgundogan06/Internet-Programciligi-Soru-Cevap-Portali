@@ -5,10 +5,10 @@
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-xl-2">
-        <div class="adm-stat"><i class="bi bi-question-circle bg-teal"></i><div><span>Soru</span><strong>@Model.QuestionCount</strong></div></div>
+        <div class="adm-stat"><i class="bi bi-question-circle bg-teal"></i><div><span>Soru</span><strong id="statQuestion">@Model.QuestionCount</strong></div></div>
     </div>
     <div class="col-6 col-xl-2">
-        <div class="adm-stat"><i class="bi bi-chat-left-text bg-blue"></i><div><span>Cevap</span><strong>@Model.AnswerCount</strong></div></div>
+        <div class="adm-stat"><i class="bi bi-chat-left-text bg-blue"></i><div><span>Cevap</span><strong id="statAnswer">@Model.AnswerCount</strong></div></div>
     </div>
     <div class="col-6 col-xl-2">
         <div class="adm-stat"><i class="bi bi-people bg-amber"></i><div><span>Kullanıcı</span><strong>@Model.UserCount</strong></div></div>
@@ -33,7 +33,7 @@
             </div>
             <table class="table table-hover mb-0 align-middle">
                 <thead><tr><td>Başlık</td><td>Kategori</td><td>Kullanıcı</td><td>Tarih</td><td>Durum</td></tr></thead>
-                <tbody>
+                <tbody id="latestQuestions">
                     @foreach (var q in Model.LatestQuestions)
                     {
                         <tr>
@@ -84,13 +84,22 @@
     </div>
 
     <div class="col-xl-4">
+        <div class="adm-card mb-4">
+            <div class="adm-card-header">
+                <h2><span class="adm-dot me-1"></span> Canlı Akış</h2>
+                <span class="badge bg-light text-dark">SignalR</span>
+            </div>
+            <ul class="adm-feed" id="liveFeed">
+                <li class="text-muted small" id="feedEmpty">Sitede yeni bir soru veya cevap eklendiğinde burada anında görünecek.</li>
+            </ul>
+        </div>
+
         <div class="adm-card">
-            <div class="adm-card-header"><h2>Hızlı İşlemler</h2></div>
-            <div class="list-group list-group-flush">
-                <a asp-controller="Question" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-plus-circle me-2"></i>Soru Ekle</a>
-                <a asp-controller="Category" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-folder-plus me-2"></i>Kategori Ekle</a>
-                <a asp-controller="User" asp-action="Add" class="list-group-item list-group-item-action"><i class="bi bi-person-plus me-2"></i>Kullanıcı Ekle</a>
-                <a asp-controller="Question" asp-action="Index" asp-route-status="pasif" class="list-group-item list-group-item-action"><i class="bi bi-eye-slash me-2"></i>Pasif Sorular</a>
+            <div class="adm-card-header"><h2>Anlık Duyuru Gönder</h2></div>
+            <div class="p-3">
+                <p class="small text-muted">Yazdığınız mesaj, o an sitede bulunan tüm kullanıcıların ekranında bildirim olarak görünür.</p>
+                <textarea id="announceText" class="form-control mb-2" rows="3" maxlength="200" placeholder="Örn: Sistem bakımı 22:00'de başlayacaktır."></textarea>
+                <button id="announceBtn" class="btn btn-primary btn-sm"><i class="bi bi-megaphone"></i> Duyuruyu Gönder</button>
             </div>
         </div>
     </div>

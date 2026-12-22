@@ -1,3 +1,4 @@
+using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SoruCevapPortali.Models;
@@ -11,16 +12,19 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
     public class CategoryController : Controller
     {
         private readonly CategoryRepository _categoryRepository;
+        private readonly IMapper _mapper;
 
-        public CategoryController(CategoryRepository categoryRepository)
+        public CategoryController(CategoryRepository categoryRepository, IMapper mapper)
         {
             _categoryRepository = categoryRepository;
+            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index()
         {
             var categories = await _categoryRepository.GetListWithQuestionsAsync();
-            return View(categories);
+            var model = _mapper.Map<List<CategoryModel>>(categories);
+            return View(model);
         }
 
         public IActionResult Add()
@@ -36,14 +40,7 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             {
                 return View(model);
             }
-            // ViewModel -> Entity dönüşümü
-            var category = new Category
-            {
-                Name = model.Name,
-                Description = model.Description,
-                Icon = model.Icon,
-                IsActive = model.IsActive
-            };
+            var category = _mapper.Map<Category>(model);
             await _categoryRepository.AddAsync(category);
             TempData["Message"] = "Kategori eklendi.";
             return RedirectToAction("Index");
@@ -55,15 +52,7 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             if (category == null)
                 return NotFound();
 
-            // Entity -> ViewModel dönüşümü
-            var model = new CategoryModel
-            {
-                Id = category.Id,
-                Name = category.Name,
-                Description = category.Description,
-                Icon = category.Icon,
-                IsActive = category.IsActive
-            };
+            var model = _mapper.Map<CategoryModel>(category);
             return View(model);
         }
 
@@ -79,10 +68,7 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             if (category == null)
                 return NotFound();
 
-            category.Name = model.Name;
-            category.Description = model.Description;
-            category.Icon = model.Icon;
-            category.IsActive = model.IsActive;
+            _mapper.Map(model, category);
             await _categoryRepository.UpdateAsync(category);
             TempData["Message"] = "Kategori güncellendi.";
             return RedirectToAction("Index");
@@ -93,14 +79,13 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             var category = await _categoryRepository.GetByIdAsync(id);
             if (category == null)
                 return NotFound();
-            return View(category);
+            return View(_mapper.Map<CategoryModel>(category));
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Delete(Category model)
+        public async Task<IActionResult> Delete(CategoryModel model)
         {
-            // İçinde soru bulunan kategori silinemez (veritabanında Restrict ilişkisi var)
             if (await _categoryRepository.HasQuestionsAsync(model.Id))
             {
                 TempData["Error"] = "Bu kategoride sorular olduğu için silinemez! Bunun yerine pasif yapabilirsiniz.";
@@ -111,7 +96,6 @@ namespace SoruCevapPortali.Areas.Admin.Controllers
             return RedirectToAction("Index");
         }
 
-        // AJAX: Aktif / Pasif değiştir
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleActive(int id)

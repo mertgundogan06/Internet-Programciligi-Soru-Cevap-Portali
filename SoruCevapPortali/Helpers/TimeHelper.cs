@@ -1,6 +1,5 @@
 namespace SoruCevapPortali.Helpers
 {
-    // "3 saat önce", "2 gün önce" gibi metinler üretir (View'larda kullanılır).
     public static class TimeHelper
     {
         public static string TimeAgo(this DateTime date)

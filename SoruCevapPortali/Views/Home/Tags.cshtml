@@ -1,0 +1,22 @@
+@model List<Tag>
+@{
+    ViewData["Title"] = "Etiketler";
+}
+<h2 class="h4">Etiketler</h2>
+<p class="text-muted">Etiketler soruları konularına göre gruplar. Bir etikete tıklayarak o konudaki soruları görebilirsiniz.</p>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz etiket eklenmedi.</div>
+}
+<div class="row g-3">
+    @foreach (var tag in Model)
+    {
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="sc-side h-100">
+                <a class="sc-tag" asp-action="Index" asp-route-tag="@tag.Name">@tag.Name</a>
+                <div class="small text-muted mt-2">@tag.Questions.Count soru</div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,46 @@
+@model Question
+@{
+    int score = Model.Votes?.Sum(x => x.Value) ?? 0;
+    int answerCount = Model.Answers?.Count(x => x.IsActive) ?? 0;
+    bool solved = Model.Answers?.Any(x => x.IsAccepted) ?? false;
+}
+<div class="sc-question">
+    <div class="sc-stats">
+        <div class="sc-stat"><strong>@score</strong><span>oy</span></div>
+        <div class="sc-stat @(solved ? "sc-stat-solved" : answerCount > 0 ? "sc-stat-answered" : "")">
+            <strong>@if (solved) { <i class="bi bi-check-lg"></i> } @answerCount</strong><span>cevap</span>
+        </div>
+        <div class="sc-stat sc-stat-muted"><strong>@Model.ViewCount</strong><span>görüntülenme</span></div>
+    </div>
+    <div class="sc-question-body">
+        <h5 class="sc-question-title">
+            <a asp-controller="Question" asp-action="Detail" asp-route-id="@Model.Id">@Model.Title</a>
+            @if (!Model.IsActive)
+            {
+                <span class="badge bg-danger ms-1">Pasif</span>
+            }
+        </h5>
+        <p class="sc-excerpt">@(Model.Content.Length > 180 ? Model.Content.Substring(0, 180) + "..." : Model.Content)</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap gap-1">
+                @if (Model.Category != null)
+                {
+                    <a class="sc-cat" asp-controller="Home" asp-action="Index" asp-route-categoryId="@Model.CategoryId">
+                        <i class="bi bi-@(Model.Category.Icon ?? "folder")"></i> @Model.Category.Name
+                    </a>
+                }
+                @if (Model.Tags != null)
+                {
+                    foreach (var tag in Model.Tags)
+                    {
+                        <a class="sc-tag" asp-controller="Home" asp-action="Index" asp-route-tag="@tag.Name">@tag.Name</a>
+                    }
+                }
+            </div>
+            <div class="sc-meta">
+                <a asp-controller="Account" asp-action="Profile" asp-route-id="@Model.User?.UserName">@Model.User?.UserName</a>
+                <span>· @Model.Created.TimeAgo()</span>
+            </div>
+        </div>
+    </div>
+</div>
