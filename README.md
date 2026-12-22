@@ -359,7 +359,7 @@ Yönetim paneli adresi: `/Admin`
 
 ## 🎬 Tanıtım Videosu
 
-[![Tanıtım Videosu](https://img.shields.io/badge/YouTube-Tanıtım_Videosunu_İzle-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![Tanıtım Videosu](https://img.shields.io/badge/YouTube-Tanıtım_Videosunu_İzle-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=https://youtu.be/OZea8n84KUI)
 
 ---
 
